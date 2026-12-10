@@ -1,566 +1,467 @@
 <!DOCTYPE html>
-<!--
-    0층  땅        문서의 뼈대 (doctype, head, body)
-    1층  기초      가로·세로 눈금 (단지 번호, 층수)
-    2층  골조      SVG 십자 눈금과 실선
-    3층  집들      처음부터 이어지는 16개의 방
-    4층  소리들    지금 사는 집에서 들리는 9개의 방
-    5층  옥상      축소도와 집으로 돌아가는 버튼
-
-  좌표 읽는 법:  단지번호.층수   (예: 20.15 = 20번 단지 15층)
-  위치 계산:     가로 = 24px + 단지(c) x 240px
-                 세로 = 24px + (63 - 층(f)) x 96px
--->
 <html lang="ko">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>개나리주공아파트</title>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500&display=swap" rel="stylesheet">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>개나리주공아파트</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#0000ee;--seen:#551a8b;--here:#ffd400}
+*{box-sizing:border-box}
+html{scroll-padding:30vh 0 0 30vw}
+body{margin:0;width:5244px;font:14px/1.6 "IBM Plex Sans KR",sans-serif}
+a{color:var(--blue);text-decoration:none;border-bottom:1px solid}
+a:visited{color:var(--seen)}
 
-  <style>
-    :root {
-      --blue: #0000ee;   /* 아직 안 가본 방 */
-      --seen: #551a8b;   /* 이미 가본 방 */
-      --here: #ffd400;   /* 지금 서 있는 방 */
-    }
-    * { box-sizing: border-box; }
-    html { scroll-padding: 30vh 0 0 30vw; }
-    body {
-      margin: 0;
-      width: 5244px;
-      font: 14px/1.6 "IBM Plex Sans KR", sans-serif;
-    }
-    a { color: var(--blue); text-decoration: none; border-bottom: 1px solid; }
-    a:visited { color: var(--seen); }
+#rx{position:sticky;top:0;z-index:5;height:28px;background:#fff;border-bottom:1px solid #000;font-size:11px}
+#rx span{position:absolute;top:7px;left:calc(68px + var(--c)*240px);white-space:nowrap}
+#corner{display:block;position:sticky;left:0;z-index:1;width:40px;height:27px;background:#fff;border-right:1px solid #000}
 
-   
-    #rx {
-      position: sticky; top: 0; z-index: 5;
-      height: 28px;
-      background: #fff;
-      border-bottom: 1px solid #000;
-      font-size: 11px;
-    }
-    #rx span {
-      position: absolute; top: 7px;
-      left: calc(68px + var(--c) * 240px);
-      white-space: nowrap;
-    }
-    #corner {
-      display: block;
-      position: sticky; left: 0; z-index: 1;
-      width: 40px; height: 27px;
-      background: #fff;
-      border-right: 1px solid #000;
-    }
+#wrap{display:flex}
+#ry{position:sticky;left:0;z-index:4;flex:none;width:40px;background:#fff;border-right:1px solid #000;font-size:11px}
+#ry span{position:absolute;right:6px;top:calc(16px + (63 - var(--f))*96px)}
 
-    /* 왼쪽 세로줄: 층수 */
-    #wrap { display: flex; }
-    #ry {
-      position: sticky; left: 0; z-index: 4;
-      flex: none;
-      width: 40px;
-      background: #fff;
-      border-right: 1px solid #000;
-      font-size: 11px;
-    }
-    #ry span {
-      position: absolute; right: 6px;
-      top: calc(16px + (63 - var(--f)) * 96px);
-    }
+#plane{position:relative;width:5204px;height:6360px}
+#plane svg{position:absolute;left:0;top:0}
 
-    /*2층*/
-    #plane { position: relative; width: 5204px; height: 6360px; }
-    #plane svg { position: absolute; left: 0; top: 0; }
+.blk{position:absolute;left:calc(24px + var(--c)*240px);top:calc(24px + (63 - var(--f))*96px);width:212px;padding:6px 0 0 12px}
+.wide{width:330px}
+.dot{position:absolute;left:-4px;top:-4px;width:9px;height:9px;background:var(--blue)}
+.blk:target{z-index:2}
+.blk:target .dot{background:var(--here);outline:1px solid #000}
+.co,.nm{display:block;font-size:11px}
+.nm{margin-bottom:6px}
+.blk p{margin:0}
+.blk nav{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;font-size:11px}
+.blk ul{list-style:none;margin:10px 0 0;padding:0}
+.blk li{margin-bottom:4px}
+.blk li small{margin-left:6px;font-size:11px}
 
-    /* 3층·4층*/
-    .blk {
-      position: absolute;
-      left: calc(24px + var(--c) * 240px);
-      top: calc(24px + (63 - var(--f)) * 96px);
-      width: 212px;
-      padding: 6px 0 0 12px;
-    }
-    .wide { width: 330px; }
+#mini{position:fixed;right:12px;bottom:12px;z-index:6;width:132px;height:161px;background:#fff;border:1px solid #000}
+#mini a{position:absolute;left:calc(.6px + var(--c)*6px);top:calc(.6px + (63 - var(--f))*2.4px);width:5px;height:5px;margin:-2px 0 0 -2px;border:0;background:var(--blue)}
+#mini a:visited{background:var(--seen)}
 
-    .dot {
-      position: absolute; left: -4px; top: -4px;
-      width: 9px; height: 9px;
-      background: var(--blue);
-    }
-    .blk:target { z-index: 2; }
-    .blk:target .dot { background: var(--here); outline: 1px solid #000; }
-
-    .co { display: block; font-size: 11px; }
-    .nm { display: block; margin: 0 0 6px; font: inherit; font-size: 11px; }
-    .blk p { margin: 0; }
-
-    .blk nav { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 8px; font-size: 11px; }
-    .blk ul { list-style: none; margin: 10px 0 0; padding: 0; }
-    .blk li { margin-bottom: 4px; }
-    .blk li small { margin-left: 6px; font-size: 11px; }
-
-    /*  5층*/
-    #mini {
-      position: fixed; right: 12px; bottom: 12px; z-index: 6;
-      width: 132px; height: 161px;
-      background: #fff;
-      border: 1px solid #000;
-    }
-    #mini a {
-      position: absolute;
-      left: calc(0.6px + var(--c) * 6px);
-      top: calc(0.6px + (63 - var(--f)) * 2.4px);
-      width: 5px; height: 5px;
-      margin: -2px 0 0 -2px;
-      border: 0;
-      background: var(--blue);
-    }
-    #mini a:visited { background: var(--seen); }
-
-    /* 집으로 */
-    #home {
-      position: fixed; left: 52px; bottom: 12px; z-index: 6;
-      padding: 4px 8px;
-      background: #fff;
-      border: 1px solid #000;
-      font-size: 11px;
-    }
-  </style>
+#home{position:fixed;left:52px;bottom:12px;z-index:6;padding:4px 8px;background:#fff;border:1px solid #000;font-size:11px}
+</style>
 </head>
 <body>
 
-<header id="rx">
-  <i id="corner"></i>
-  <span style="--c:0"  title="서울 노원구 동일로227길 26">01 상계주공15단지</span>
-  <span style="--c:1"  title="서울 노원구 동일로227길 25">02 상계주공11단지</span>
-  <span style="--c:2"  title="서울 구로구 구일로4길 65">03 구로주공</span>
-  <span style="--c:3"  title="경기 고양시 일산서구 주엽동 23">04 문촌9단지주공</span>
-  <span style="--c:4"  title="경기 고양시 일산서구 후곡로 55">05 후곡2단지</span>
-  <span style="--c:5"  title="경기 안산시 상록구 예술광장1로 131">06 성포선경</span>
-  <span style="--c:6"  title="경기 안산시 상록구 충장로 533">07 성포주공11단지</span>
-  <span style="--c:7"  title="경기 안산시 상록구 충장로 565">08 월피주공1단지</span>
-  <span style="--c:8"  title="경기 안산시 상록구 안산천동로 146">09 월피주공2단지</span>
-  <span style="--c:9"  title="경기 안산시 상록구 안산천남1로 100">10 그린빌주공10단지</span>
-  <span style="--c:10" title="경기 안산시 상록구 반석로 8">11 본오한양</span>
-  <span style="--c:11" title="경기 안산시 상록구 광덕4로 460">12 푸른마을주공5단지</span>
-  <span style="--c:12" title="경기 안산시 단원구 광덕2로 216">13 그린빌주공7단지</span>
-  <span style="--c:13" title="경기 안산시 단원구 고잔동 767">14 네오빌6단지</span>
-  <span style="--c:14" title="경기 안산시 단원구 예술대학로 105">15 중앙주공6단지</span>
-  <span style="--c:15" title="경기 안산시 단원구 광덕2로 32">16 그린빌주공14단지</span>
-  <span style="--c:16" title="서울 양천구 신정로14길 6">17 학마을1단지</span>
-  <span style="--c:17" title="경기 군포시 수리산로 71">18 덕유주공8단지</span>
-  <span style="--c:18" title="경기 군포시 산본로 299">19 충무주공2단지</span>
-  <span style="--c:19" title="경기 군포시 금정동 849">20 무궁화주공</span>
-</header>
-
+<div id="rx">
+<i id="corner"></i>
+<span style="--c:0" title="서울 노원구 동일로227길 26">01 상계주공15단지</span>
+<span style="--c:1" title="서울 노원구 동일로227길 25">02 상계주공11단지</span>
+<span style="--c:2" title="서울 구로구 구일로4길 65">03 구로주공</span>
+<span style="--c:3" title="경기 고양시 일산서구 주엽동 23">04 문촌9단지주공</span>
+<span style="--c:4" title="경기 고양시 일산서구 후곡로 55">05 후곡2단지</span>
+<span style="--c:5" title="경기 안산시 상록구 예술광장1로 131">06 성포선경</span>
+<span style="--c:6" title="경기 안산시 상록구 충장로 533">07 성포주공11단지</span>
+<span style="--c:7" title="경기 안산시 상록구 충장로 565">08 월피주공1단지</span>
+<span style="--c:8" title="경기 안산시 상록구 안산천동로 146">09 월피주공2단지</span>
+<span style="--c:9" title="경기 안산시 상록구 안산천남1로 100">10 그린빌주공10단지</span>
+<span style="--c:10" title="경기 안산시 상록구 반석로 8">11 본오한양</span>
+<span style="--c:11" title="경기 안산시 상록구 광덕4로 460">12 푸른마을주공5단지</span>
+<span style="--c:12" title="경기 안산시 단원구 광덕2로 216">13 그린빌주공7단지</span>
+<span style="--c:13" title="경기 안산시 단원구 고잔동 767">14 네오빌6단지</span>
+<span style="--c:14" title="경기 안산시 단원구 예술대학로 105">15 중앙주공6단지</span>
+<span style="--c:15" title="경기 안산시 단원구 광덕2로 32">16 그린빌주공14단지</span>
+<span style="--c:16" title="서울 양천구 신정로14길 6">17 학마을1단지</span>
+<span style="--c:17" title="경기 군포시 수리산로 71">18 덕유주공8단지</span>
+<span style="--c:18" title="경기 군포시 산본로 299">19 충무주공2단지</span>
+<span style="--c:19" title="경기 군포시 금정동 849">20 무궁화주공</span>
+</div>
 
 <div id="wrap">
 
 <div id="ry">
-  <span style="--f:0">00</span>
-  <span style="--f:1">01</span>
-  <span style="--f:2">02</span>
-  <span style="--f:3">03</span>
-  <span style="--f:4">04</span>
-  <span style="--f:5">05</span>
-  <span style="--f:6">06</span>
-  <span style="--f:7">07</span>
-  <span style="--f:8">08</span>
-  <span style="--f:9">09</span>
-  <span style="--f:10">10</span>
-  <span style="--f:11">11</span>
-  <span style="--f:12">12</span>
-  <span style="--f:13">13</span>
-  <span style="--f:14">14</span>
-  <span style="--f:15">15</span>
-  <span style="--f:16">16</span>
-  <span style="--f:17">17</span>
-  <span style="--f:18">18</span>
-  <span style="--f:19">19</span>
-  <span style="--f:20">20</span>
-  <span style="--f:21">21</span>
-  <span style="--f:22">22</span>
-  <span style="--f:23">23</span>
-  <span style="--f:24">24</span>
-  <span style="--f:25">25</span>
-  <span style="--f:26">26</span>
-  <span style="--f:27">27</span>
-  <span style="--f:28">28</span>
-  <span style="--f:29">29</span>
-  <span style="--f:30">30</span>
-  <span style="--f:31">31</span>
-  <span style="--f:32">32</span>
-  <span style="--f:33">33</span>
-  <span style="--f:34">34</span>
-  <span style="--f:35">35</span>
-  <span style="--f:36">36</span>
-  <span style="--f:37">37</span>
-  <span style="--f:38">38</span>
-  <span style="--f:39">39</span>
-  <span style="--f:40">40</span>
-  <span style="--f:41">41</span>
-  <span style="--f:42">42</span>
-  <span style="--f:43">43</span>
-  <span style="--f:44">44</span>
-  <span style="--f:45">45</span>
-  <span style="--f:46">46</span>
-  <span style="--f:47">47</span>
-  <span style="--f:48">48</span>
-  <span style="--f:49">49</span>
-  <span style="--f:50">50</span>
-  <span style="--f:51">51</span>
-  <span style="--f:52">52</span>
-  <span style="--f:53">53</span>
-  <span style="--f:54">54</span>
-  <span style="--f:55">55</span>
-  <span style="--f:56">56</span>
-  <span style="--f:57">57</span>
-  <span style="--f:58">58</span>
-  <span style="--f:59">59</span>
-  <span style="--f:60">60</span>
-  <span style="--f:61">61</span>
-  <span style="--f:62">62</span>
-  <span style="--f:63">63</span>
+<span style="--f:0">00</span>
+<span style="--f:1">01</span>
+<span style="--f:2">02</span>
+<span style="--f:3">03</span>
+<span style="--f:4">04</span>
+<span style="--f:5">05</span>
+<span style="--f:6">06</span>
+<span style="--f:7">07</span>
+<span style="--f:8">08</span>
+<span style="--f:9">09</span>
+<span style="--f:10">10</span>
+<span style="--f:11">11</span>
+<span style="--f:12">12</span>
+<span style="--f:13">13</span>
+<span style="--f:14">14</span>
+<span style="--f:15">15</span>
+<span style="--f:16">16</span>
+<span style="--f:17">17</span>
+<span style="--f:18">18</span>
+<span style="--f:19">19</span>
+<span style="--f:20">20</span>
+<span style="--f:21">21</span>
+<span style="--f:22">22</span>
+<span style="--f:23">23</span>
+<span style="--f:24">24</span>
+<span style="--f:25">25</span>
+<span style="--f:26">26</span>
+<span style="--f:27">27</span>
+<span style="--f:28">28</span>
+<span style="--f:29">29</span>
+<span style="--f:30">30</span>
+<span style="--f:31">31</span>
+<span style="--f:32">32</span>
+<span style="--f:33">33</span>
+<span style="--f:34">34</span>
+<span style="--f:35">35</span>
+<span style="--f:36">36</span>
+<span style="--f:37">37</span>
+<span style="--f:38">38</span>
+<span style="--f:39">39</span>
+<span style="--f:40">40</span>
+<span style="--f:41">41</span>
+<span style="--f:42">42</span>
+<span style="--f:43">43</span>
+<span style="--f:44">44</span>
+<span style="--f:45">45</span>
+<span style="--f:46">46</span>
+<span style="--f:47">47</span>
+<span style="--f:48">48</span>
+<span style="--f:49">49</span>
+<span style="--f:50">50</span>
+<span style="--f:51">51</span>
+<span style="--f:52">52</span>
+<span style="--f:53">53</span>
+<span style="--f:54">54</span>
+<span style="--f:55">55</span>
+<span style="--f:56">56</span>
+<span style="--f:57">57</span>
+<span style="--f:58">58</span>
+<span style="--f:59">59</span>
+<span style="--f:60">60</span>
+<span style="--f:61">61</span>
+<span style="--f:62">62</span>
+<span style="--f:63">63</span>
 </div>
 
-
-<main id="plane">
+<div id="plane">
 
 <svg width="5204" height="6360">
-  <defs>
-    <pattern id="plus" x="-96" y="-24" width="240" height="96" patternUnits="userSpaceOnUse">
-      <path d="M117 48h6M120 45v6" stroke="#000" stroke-width=".5"/>
-    </pattern>
-  </defs>
-  <rect width="4828" height="6076" fill="url(#plus)"/>
+<defs>
+<pattern id="plus" x="-96" y="-24" width="240" height="96" patternUnits="userSpaceOnUse">
+<path d="M117 48h6M120 45v6" stroke="#000" stroke-width=".5"/>
+</pattern>
+</defs>
+<rect width="4828" height="6076" fill="url(#plus)"/>
+<g stroke="#000" stroke-width=".5">
+<line x1="4584" y1="4632" x2="504" y2="5880"/>
+<line x1="504" y1="5880" x2="2424" y2="5976"/>
+<line x1="2424" y1="5976" x2="1224" y2="5784"/>
+<line x1="1224" y1="5784" x2="3384" y2="5880"/>
+<line x1="3384" y1="5880" x2="24" y2="5784"/>
+<line x1="24" y1="5784" x2="2904" y2="5976"/>
+<line x1="2904" y1="5976" x2="1704" y2="5880"/>
+<line x1="1704" y1="5880" x2="3864" y2="5784"/>
+<line x1="3864" y1="5784" x2="744" y2="5976"/>
+<line x1="744" y1="5976" x2="4344" y2="5880"/>
+<line x1="4344" y1="5880" x2="2184" y2="5784"/>
+<line x1="2184" y1="5784" x2="1464" y2="5976"/>
+<line x1="1464" y1="5976" x2="1944" y2="24"/>
+<line x1="1944" y1="24" x2="24" y2="6072"/>
+<line x1="24" y1="6072" x2="4584" y2="5208"/>
+<line x1="4584" y1="5208" x2="4584" y2="4632"/>
 
-  <g stroke="#000" stroke-width=".5">
+<line x1="4584" y1="4632" x2="1224" y2="4920"/>
+<line x1="1224" y1="4920" x2="3144" y2="5592"/>
+<line x1="3144" y1="5592" x2="504" y2="5208"/>
+<line x1="504" y1="5208" x2="2184" y2="4728"/>
+<line x1="2184" y1="4728" x2="3864" y2="5400"/>
+<line x1="3864" y1="5400" x2="1704" y2="5496"/>
+<line x1="1704" y1="5496" x2="2664" y2="5112"/>
+<line x1="2664" y1="5112" x2="264" y2="5592"/>
+<line x1="264" y1="5592" x2="3624" y2="4824"/>
+<line x1="3624" y1="4824" x2="4584" y2="4632"/>
 
-    <line x1="4584" y1="4632" x2="504"  y2="5880"/> <!-- 20.15 → 03.02 -->
-    <line x1="504"  y1="5880" x2="2424" y2="5976"/> <!-- 03.02 → 11.01 -->
-    <line x1="2424" y1="5976" x2="1224" y2="5784"/> <!-- 11.01 → 06.03 -->
-    <line x1="1224" y1="5784" x2="3384" y2="5880"/> <!-- 06.03 → 15.02 -->
-    <line x1="3384" y1="5880" x2="24"   y2="5784"/> <!-- 15.02 → 01.03 -->
-    <line x1="24"   y1="5784" x2="2904" y2="5976"/> <!-- 01.03 → 13.01 -->
-    <line x1="2904" y1="5976" x2="1704" y2="5880"/> <!-- 13.01 → 08.02 -->
-    <line x1="1704" y1="5880" x2="3864" y2="5784"/> <!-- 08.02 → 17.03 -->
-    <line x1="3864" y1="5784" x2="744"  y2="5976"/> <!-- 17.03 → 04.01 -->
-    <line x1="744"  y1="5976" x2="4344" y2="5880"/> <!-- 04.01 → 19.02 -->
-    <line x1="4344" y1="5880" x2="2184" y2="5784"/> <!-- 19.02 → 10.03 -->
-    <line x1="2184" y1="5784" x2="1464" y2="5976"/> <!-- 10.03 → 07.01 -->
-    <line x1="1464" y1="5976" x2="1944" y2="24"/>   <!-- 07.01 → ——.63 -->
-    <line x1="1944" y1="24"   x2="24"   y2="6072"/> <!-- ——.63 → 01.00 -->
-    <line x1="24"   y1="6072" x2="4584" y2="5208"/> <!-- 01.00 → 20.09 -->
-    <line x1="4584" y1="5208" x2="4584" y2="4632"/> <!-- 20.09 → 20.15 -->
-
-    <line x1="4584" y1="4632" x2="1224" y2="4920"/> <!-- 20.15 → 06.12 -->
-    <line x1="1224" y1="4920" x2="3144" y2="5592"/> <!-- 06.12 → 14.05 -->
-    <line x1="3144" y1="5592" x2="504"  y2="5208"/> <!-- 14.05 → 03.09 -->
-    <line x1="504"  y1="5208" x2="2184" y2="4728"/> <!-- 03.09 → 10.14 -->
-    <line x1="2184" y1="4728" x2="3864" y2="5400"/> <!-- 10.14 → 17.07 -->
-    <line x1="3864" y1="5400" x2="1704" y2="5496"/> <!-- 17.07 → 08.06 -->
-    <line x1="1704" y1="5496" x2="2664" y2="5112"/> <!-- 08.06 → 12.10 -->
-    <line x1="2664" y1="5112" x2="264"  y2="5592"/> <!-- 12.10 → 02.05 -->
-    <line x1="264"  y1="5592" x2="3624" y2="4824"/> <!-- 02.05 → 16.13 -->
-    <line x1="3624" y1="4824" x2="4584" y2="4632"/> <!-- 16.13 → 20.15 -->
-
-    <line x1="4584" y1="4632" x2="3144" y2="5592"/> <!-- 20.15 → 14.05 -->
-    <line x1="4584" y1="4632" x2="504"  y2="5208"/> <!-- 20.15 → 03.09 -->
-    <line x1="4584" y1="4632" x2="2184" y2="4728"/> <!-- 20.15 → 10.14 -->
-    <line x1="4584" y1="4632" x2="3864" y2="5400"/> <!-- 20.15 → 17.07 -->
-    <line x1="4584" y1="4632" x2="1704" y2="5496"/> <!-- 20.15 → 08.06 -->
-    <line x1="4584" y1="4632" x2="2664" y2="5112"/> <!-- 20.15 → 12.10 -->
-    <line x1="4584" y1="4632" x2="264"  y2="5592"/> <!-- 20.15 → 02.05 -->
-    <line x1="4584" y1="4632" x2="3624" y2="4824"/> <!-- 20.15 → 16.13 -->
-
-  </g>
+<line x1="4584" y1="4632" x2="3144" y2="5592"/>
+<line x1="4584" y1="4632" x2="504" y2="5208"/>
+<line x1="4584" y1="4632" x2="2184" y2="4728"/>
+<line x1="4584" y1="4632" x2="3864" y2="5400"/>
+<line x1="4584" y1="4632" x2="1704" y2="5496"/>
+<line x1="4584" y1="4632" x2="2664" y2="5112"/>
+<line x1="4584" y1="4632" x2="264" y2="5592"/>
+<line x1="4584" y1="4632" x2="3624" y2="4824"/>
+</g>
 </svg>
 
-<!-- 20.15 지금 사는 집 -->
-<article class="blk wide" id="n-hub" style="--c:19; --f:15">
-  <i class="dot"></i>
-  <span class="co">20.15</span>
-  <h2 class="nm">개나리주공아파트 — 지금 사는 집</h2>
-  <p>
-    나는 15층 개나리주공아파트가 좋아.<br>
-    빛이 들어오는 아침에 겨울잠을 자는 곰처럼 누워있는 모습이 좋아.<br>
-    따듯한 커피를 마시며 책을 읽는 모습이 좋아.
-  </p>
-  <ul>
-    <li><a href="#n-call">가장 먼 방에서 들려오는 통화소리</a><small>06.12</small></li>
-    <li><a href="#n-water">손을 씻는 물소리</a><small>14.05</small></li>
-    <li><a href="#n-pipe">화장실 배관을 타고 윗집에서 들려오는 대화소리</a><small>03.09</small></li>
-    <li><a href="#n-cross">베란다에서 보이는 빨갛고 커다란 십자가</a><small>10.14</small></li>
-    <li><a href="#n-pot2">쌓인 화분들</a><small>17.07</small></li>
-    <li><a href="#n-door">완전히 닫히지 않는 미닫이 문</a><small>08.06</small></li>
-    <li><a href="#n-tile">삐뚤빼뚤 주황색 타일</a><small>12.10</small></li>
-    <li><a href="#n-paper">누렇게 변한 폼 벽지</a><small>02.05</small></li>
-    <li><a href="#n-dayuk">용케 살아남은 다육이.</a><small>16.13</small></li>
-  </ul>
-  <nav><a href="#n-baek">처음부터 → 03.02</a></nav>
-</article>
-
-<article class="blk" id="n-baek" style="--c:2; --f:2">
-  <i class="dot"></i>
-  <span class="co">03.02</span>
-  <h2 class="nm">구로주공 2층</h2>
-  <p>약속한듯 피어있는 백일몽 군단</p>
-  <nav><a href="#n-hub">← 20.15</a> <a href="#n-mand">→ 11.01</a></nav>
-</article>
-
-<article class="blk" id="n-mand" style="--c:10; --f:1">
-  <i class="dot"></i>
-  <span class="co">11.01</span>
-  <h2 class="nm">본오한양 1층</h2>
-  <p>가끔씩 보이는 맨드라미.</p>
-  <nav><a href="#n-baek">← 03.02</a> <a href="#n-pot1">→ 06.03</a></nav>
-</article>
-<article class="blk" id="n-pot1" style="--c:5; --f:3">
-  <i class="dot"></i>
-  <span class="co">06.03</span>
-  <h2 class="nm">성포선경 3층</h2>
-  <p>버려지거나 깨진 화분들.</p>
-  <nav><a href="#n-mand">← 11.01</a> <a href="#n-paint">→ 15.02</a></nav>
-</article>
-
-<article class="blk" id="n-paint" style="--c:14; --f:2">
-  <i class="dot"></i>
-  <span class="co">15.02</span>
-  <h2 class="nm">중앙주공6단지 2층</h2>
-  <p>종종 풍겨오는 페인트냄새.</p>
-  <nav><a href="#n-pot1">← 06.03</a> <a href="#n-wall">→ 01.03</a></nav>
-</article>
-
-<article class="blk" id="n-wall" style="--c:0; --f:3">
-  <i class="dot"></i>
-  <span class="co">01.03</span>
-  <h2 class="nm">상계주공15단지 3층</h2>
-  <p>얼마가지 않아 벗겨져있는 외벽</p>
-  <nav><a href="#n-paint">← 15.02</a> <a href="#n-flyer">→ 13.01</a></nav>
-</article>
-
-<article class="blk" id="n-flyer" style="--c:12; --f:1">
-  <i class="dot"></i>
-  <span class="co">13.01</span>
-  <h2 class="nm">그린빌주공7단지 1층</h2>
-  <p>중국집 전단지</p>
-  <nav><a href="#n-wall">← 01.03</a> <a href="#n-btn">→ 08.02</a></nav>
-</article>
-
-<article class="blk" id="n-btn" style="--c:7; --f:2">
-  <i class="dot"></i>
-  <span class="co">08.02</span>
-  <h2 class="nm">월피주공1단지 2층</h2>
-  <p>손때 묻은 엘리베이터 버튼</p>
-  <nav><a href="#n-flyer">← 13.01</a> <a href="#n-car">→ 17.03</a></nav>
-</article>
-
-<article class="blk" id="n-car" style="--c:16; --f:3">
-  <i class="dot"></i>
-  <span class="co">17.03</span>
-  <h2 class="nm">학마을1단지 3층</h2>
-  <p>빽빽하게 들어선 자동차</p>
-  <nav><a href="#n-btn">← 08.02</a> <a href="#n-pav">→ 04.01</a></nav>
-</article>
-
-<article class="blk" id="n-pav" style="--c:3; --f:1">
-  <i class="dot"></i>
-  <span class="co">04.01</span>
-  <h2 class="nm">문촌9단지주공 1층</h2>
-  <p>노란장판이 깔린 정자</p>
-  <nav><a href="#n-car">← 17.03</a> <a href="#n-ball">→ 19.02</a></nav>
-</article>
-
-<article class="blk" id="n-ball" style="--c:18; --f:2">
-  <i class="dot"></i>
-  <span class="co">19.02</span>
-  <h2 class="nm">충무주공2단지 2층</h2>
-  <p>버려진 공들</p>
-  <nav><a href="#n-pav">← 04.01</a> <a href="#n-patrol">→ 10.03</a></nav>
-</article>
-
-<article class="blk" id="n-patrol" style="--c:9; --f:3">
-  <i class="dot"></i>
-  <span class="co">10.03</span>
-  <h2 class="nm">그린빌주공10단지 3층</h2>
-  <p>순찰중..</p>
-  <nav><a href="#n-ball">← 19.02</a> <a href="#n-flower">→ 07.01</a></nav>
-</article>
-
-<article class="blk" id="n-flower" style="--c:6; --f:1">
-  <i class="dot"></i>
-  <span class="co">07.01</span>
-  <h2 class="nm">성포주공11단지 1층</h2>
-  <p>무궁화 개나리 또는 장미.. 또는 등등…</p>
-  <nav><a href="#n-patrol">← 10.03</a> <a href="#n-m63">→ ——.63</a></nav>
-</article>
-
-<article class="blk wide" id="n-m63" style="--c:8; --f:63">
-  <i class="dot"></i>
-  <span class="co">——.63</span>
-  <h2 class="nm">63층 아파트</h2>
-  <p>
-    우리처럼 살 수 있는 걸 감사해야해<br>
-    우리…우리…?<br>
-    민지야 우리의 우리는 10년전에 이미 달라졌어.<br>
-    올라가면 귀가 먹먹해지는 63층 아파트. 뻥뚫린 유리창.<br>
-    그래, 비싼 밥 사주어서 고마워<br>
-    네 우리는 참 넓구나.<br>
-    내 우리는 지겹도록 익숙한 주공아파트
-  </p>
-  <nav><a href="#n-flower">← 07.01</a> <a href="#n-sim">→ 01.00</a></nav>
-</article>
-
-<article class="blk" id="n-sim" style="--c:0; --f:0">
-  <i class="dot"></i>
-  <span class="co">01.00</span>
-  <h2 class="nm">상계주공15단지 바닥</h2>
-  <p>
-    개나리, 무궁화, 장미 그리고 또 등등등.<br>
-    <br>
-    비슷한 화단<br>
-    비슷한 담장<br>
-    비슷한 색깔<br>
-    비슷한 우리<br>
-    내 우리는 네 우리만큼 넓지 않단다
-  </p>
-  <nav><a href="#n-m63">← ——.63</a> <a href="#n-mom">→ 20.09</a></nav>
-</article>
-
-<article class="blk wide" id="n-mom" style="--c:19; --f:9">
-  <i class="dot"></i>
-  <span class="co">20.09</span>
-  <h2 class="nm">무궁화주공 9층</h2>
-  <p>
-    그래. 나 정도는 아무것도 아니지.<br>
-    엄마 나는 그림을 그리고 싶었어.<br>
-    엄마 나는 공예가 좋아.<br>
-    기우고 기우다 보면 거대한 이불조각을 만들 수 있잖아.<br>
-    망가진 걸 붙들고 구멍난 옷을 붙들고 기우고 기우고<br>
-    네모난 조각들을 잇고 잇다보면 그 네모난 그물이 나를 감싸줄거야.<br>
-    틈으로 빠져나갈 수 없도록 잡아주는 탄탄한 격자가 될 거야.<br>
-    둘둘 쌓인 털뭉치가 된 기분이야.<br>
-    먼지에 코가 간질간질<br>
-    <br>
-    벌게진 볼<br>
-    누에 고치처럼 둘둘 쌓인 몸을 하고<br>
-    여기저기 긁히고 베인 투박한 손을 하고<br>
-    탁한 눈동자를 요리조리 굴린다.<br>
-    기미가 올라온 볼<br>
-    아이고 어머님 아이고 어머님<br>
-    건조해서 갈라진 손 끝으로<br>
-    잘 보이지도 않는 눈을 요리조리 굴린다.
-  </p>
-  <nav><a href="#n-sim">← 01.00</a> <a href="#n-hub">→ 20.15</a></nav>
-</article>
-
-<article class="blk" id="n-call" style="--c:5; --f:12">
-  <i class="dot"></i>
-  <span class="co">06.12</span>
-  <h2 class="nm">성포선경 12층</h2>
-  <p>가장 먼 방에서 들려오는 통화소리</p>
-  <nav><a href="#n-hub">← 20.15</a> <a href="#n-water">→ 14.05</a> <a href="#n-hub">↗ 20.15</a></nav>
-</article>
-
-<article class="blk" id="n-water" style="--c:13; --f:5">
-  <i class="dot"></i>
-  <span class="co">14.05</span>
-  <h2 class="nm">네오빌6단지 5층</h2>
-  <p>손을 씻는 물소리</p>
-  <nav><a href="#n-call">← 06.12</a> <a href="#n-pipe">→ 03.09</a> <a href="#n-hub">↗ 20.15</a></nav>
-</article>
-
-<article class="blk" id="n-pipe" style="--c:2; --f:9">
-  <i class="dot"></i>
-  <span class="co">03.09</span>
-  <h2 class="nm">구로주공 9층</h2>
-  <p>화장실 배관을 타고 윗집에서 들려오는 대화소리</p>
-  <nav><a href="#n-water">← 14.05</a> <a href="#n-cross">→ 10.14</a> <a href="#n-hub">↗ 20.15</a></nav>
-</article>
-
-<article class="blk" id="n-cross" style="--c:9; --f:14">
-  <i class="dot"></i>
-  <span class="co">10.14</span>
-  <h2 class="nm">그린빌주공10단지 14층</h2>
-  <p>베란다에서 보이는 빨갛고 커다란 십자가</p>
-  <nav><a href="#n-pipe">← 03.09</a> <a href="#n-pot2">→ 17.07</a> <a href="#n-hub">↗ 20.15</a></nav>
-</article>
-
-<article class="blk" id="n-pot2" style="--c:16; --f:7">
-  <i class="dot"></i>
-  <span class="co">17.07</span>
-  <h2 class="nm">학마을1단지 7층</h2>
-  <p>쌓인 화분들</p>
-  <nav><a href="#n-cross">← 10.14</a> <a href="#n-door">→ 08.06</a> <a href="#n-hub">↗ 20.15</a></nav>
-</article>
-
-<article class="blk" id="n-door" style="--c:7; --f:6">
-  <i class="dot"></i>
-  <span class="co">08.06</span>
-  <h2 class="nm">월피주공1단지 6층</h2>
-  <p>완전히 닫히지 않는 미닫이 문</p>
-  <nav><a href="#n-pot2">← 17.07</a> <a href="#n-tile">→ 12.10</a> <a href="#n-hub">↗ 20.15</a></nav>
-</article>
-
-<article class="blk" id="n-tile" style="--c:11; --f:10">
-  <i class="dot"></i>
-  <span class="co">12.10</span>
-  <h2 class="nm">푸른마을주공5단지 10층</h2>
-  <p>삐뚤빼뚤 주황색 타일</p>
-  <nav><a href="#n-door">← 08.06</a> <a href="#n-paper">→ 02.05</a> <a href="#n-hub">↗ 20.15</a></nav>
-</article>
-
-<article class="blk" id="n-paper" style="--c:1; --f:5">
-  <i class="dot"></i>
-  <span class="co">02.05</span>
-  <h2 class="nm">상계주공11단지 5층</h2>
-  <p>누렇게 변한 폼 벽지</p>
-  <nav><a href="#n-tile">← 12.10</a> <a href="#n-dayuk">→ 16.13</a> <a href="#n-hub">↗ 20.15</a></nav>
-</article>
-
-<article class="blk" id="n-dayuk" style="--c:15; --f:13">
-  <i class="dot"></i>
-  <span class="co">16.13</span>
-  <h2 class="nm">그린빌주공14단지 13층</h2>
-  <p>용케 살아남은 다육이.</p>
-  <nav><a href="#n-paper">← 02.05</a> <a href="#n-hub">→ 20.15</a> <a href="#n-hub">↗ 20.15</a></nav>
-</article>
-
-</main>
+<div class="blk wide" id="n-hub" style="--c:19;--f:15">
+<i class="dot"></i>
+<span class="co">20.15</span>
+<span class="nm">개나리주공아파트 — 지금 사는 집</span>
+<p>나는 15층 개나리주공아파트가 좋아.<br>
+빛이 들어오는 아침에 겨울잠을 자는 곰처럼 누워있는 모습이 좋아.<br>
+따듯한 커피를 마시며 책을 읽는 모습이 좋아.</p>
+<ul>
+<li><a href="#n-call">가장 먼 방에서 들려오는 통화소리</a><small>06.12</small></li>
+<li><a href="#n-water">손을 씻는 물소리</a><small>14.05</small></li>
+<li><a href="#n-pipe">화장실 배관을 타고 윗집에서 들려오는 대화소리</a><small>03.09</small></li>
+<li><a href="#n-cross">베란다에서 보이는 빨갛고 커다란 십자가</a><small>10.14</small></li>
+<li><a href="#n-pot2">쌓인 화분들</a><small>17.07</small></li>
+<li><a href="#n-door">완전히 닫히지 않는 미닫이 문</a><small>08.06</small></li>
+<li><a href="#n-tile">삐뚤빼뚤 주황색 타일</a><small>12.10</small></li>
+<li><a href="#n-paper">누렇게 변한 폼 벽지</a><small>02.05</small></li>
+<li><a href="#n-dayuk">용케 살아남은 다육이.</a><small>16.13</small></li>
+</ul>
+<nav><a href="#n-baek">처음부터 → 03.02</a></nav>
 </div>
-<nav id="mini" title="전체 평면 축소도">
-  <a href="#n-hub"    style="--c:19; --f:15"></a>
-  <a href="#n-baek"   style="--c:2;  --f:2"></a>
-  <a href="#n-mand"   style="--c:10; --f:1"></a>
-  <a href="#n-pot1"   style="--c:5;  --f:3"></a>
-  <a href="#n-paint"  style="--c:14; --f:2"></a>
-  <a href="#n-wall"   style="--c:0;  --f:3"></a>
-  <a href="#n-flyer"  style="--c:12; --f:1"></a>
-  <a href="#n-btn"    style="--c:7;  --f:2"></a>
-  <a href="#n-car"    style="--c:16; --f:3"></a>
-  <a href="#n-pav"    style="--c:3;  --f:1"></a>
-  <a href="#n-ball"   style="--c:18; --f:2"></a>
-  <a href="#n-patrol" style="--c:9;  --f:3"></a>
-  <a href="#n-flower" style="--c:6;  --f:1"></a>
-  <a href="#n-m63"    style="--c:8;  --f:63"></a>
-  <a href="#n-sim"    style="--c:0;  --f:0"></a>
-  <a href="#n-mom"    style="--c:19; --f:9"></a>
-  <!-- 소리들 -->
-  <a href="#n-call"   style="--c:5;  --f:12"></a>
-  <a href="#n-water"  style="--c:13; --f:5"></a>
-  <a href="#n-pipe"   style="--c:2;  --f:9"></a>
-  <a href="#n-cross"  style="--c:9;  --f:14"></a>
-  <a href="#n-pot2"   style="--c:16; --f:7"></a>
-  <a href="#n-door"   style="--c:7;  --f:6"></a>
-  <a href="#n-tile"   style="--c:11; --f:10"></a>
-  <a href="#n-paper"  style="--c:1;  --f:5"></a>
-  <a href="#n-dayuk"  style="--c:15; --f:13"></a>
-</nav>
+
+<div class="blk" id="n-baek" style="--c:2;--f:2">
+<i class="dot"></i>
+<span class="co">03.02</span>
+<span class="nm">구로주공 2층</span>
+<p>약속한듯 피어있는 백일몽 군단</p>
+<nav><a href="#n-hub">← 20.15</a> <a href="#n-mand">→ 11.01</a></nav>
+</div>
+
+<div class="blk" id="n-mand" style="--c:10;--f:1">
+<i class="dot"></i>
+<span class="co">11.01</span>
+<span class="nm">본오한양 1층</span>
+<p>가끔씩 보이는 맨드라미.</p>
+<nav><a href="#n-baek">← 03.02</a> <a href="#n-pot1">→ 06.03</a></nav>
+</div>
+
+<div class="blk" id="n-pot1" style="--c:5;--f:3">
+<i class="dot"></i>
+<span class="co">06.03</span>
+<span class="nm">성포선경 3층</span>
+<p>버려지거나 깨진 화분들.</p>
+<nav><a href="#n-mand">← 11.01</a> <a href="#n-paint">→ 15.02</a></nav>
+</div>
+
+<div class="blk" id="n-paint" style="--c:14;--f:2">
+<i class="dot"></i>
+<span class="co">15.02</span>
+<span class="nm">중앙주공6단지 2층</span>
+<p>종종 풍겨오는 페인트냄새.</p>
+<nav><a href="#n-pot1">← 06.03</a> <a href="#n-wall">→ 01.03</a></nav>
+</div>
+
+<div class="blk" id="n-wall" style="--c:0;--f:3">
+<i class="dot"></i>
+<span class="co">01.03</span>
+<span class="nm">상계주공15단지 3층</span>
+<p>얼마가지 않아 벗겨져있는 외벽</p>
+<nav><a href="#n-paint">← 15.02</a> <a href="#n-flyer">→ 13.01</a></nav>
+</div>
+
+<div class="blk" id="n-flyer" style="--c:12;--f:1">
+<i class="dot"></i>
+<span class="co">13.01</span>
+<span class="nm">그린빌주공7단지 1층</span>
+<p>중국집 전단지</p>
+<nav><a href="#n-wall">← 01.03</a> <a href="#n-btn">→ 08.02</a></nav>
+</div>
+
+<div class="blk" id="n-btn" style="--c:7;--f:2">
+<i class="dot"></i>
+<span class="co">08.02</span>
+<span class="nm">월피주공1단지 2층</span>
+<p>손때 묻은 엘리베이터 버튼</p>
+<nav><a href="#n-flyer">← 13.01</a> <a href="#n-car">→ 17.03</a></nav>
+</div>
+
+<div class="blk" id="n-car" style="--c:16;--f:3">
+<i class="dot"></i>
+<span class="co">17.03</span>
+<span class="nm">학마을1단지 3층</span>
+<p>빽빽하게 들어선 자동차</p>
+<nav><a href="#n-btn">← 08.02</a> <a href="#n-pav">→ 04.01</a></nav>
+</div>
+
+<div class="blk" id="n-pav" style="--c:3;--f:1">
+<i class="dot"></i>
+<span class="co">04.01</span>
+<span class="nm">문촌9단지주공 1층</span>
+<p>노란장판이 깔린 정자</p>
+<nav><a href="#n-car">← 17.03</a> <a href="#n-ball">→ 19.02</a></nav>
+</div>
+
+<div class="blk" id="n-ball" style="--c:18;--f:2">
+<i class="dot"></i>
+<span class="co">19.02</span>
+<span class="nm">충무주공2단지 2층</span>
+<p>버려진 공들</p>
+<nav><a href="#n-pav">← 04.01</a> <a href="#n-patrol">→ 10.03</a></nav>
+</div>
+
+<div class="blk" id="n-patrol" style="--c:9;--f:3">
+<i class="dot"></i>
+<span class="co">10.03</span>
+<span class="nm">그린빌주공10단지 3층</span>
+<p>순찰중..</p>
+<nav><a href="#n-ball">← 19.02</a> <a href="#n-flower">→ 07.01</a></nav>
+</div>
+
+<div class="blk" id="n-flower" style="--c:6;--f:1">
+<i class="dot"></i>
+<span class="co">07.01</span>
+<span class="nm">성포주공11단지 1층</span>
+<p>무궁화 개나리 또는 장미.. 또는 등등…</p>
+<nav><a href="#n-patrol">← 10.03</a> <a href="#n-m63">→ ——.63</a></nav>
+</div>
+
+<div class="blk wide" id="n-m63" style="--c:8;--f:63">
+<i class="dot"></i>
+<span class="co">——.63</span>
+<span class="nm">63층 아파트</span>
+<p>우리처럼 살 수 있는 걸 감사해야해<br>
+우리…우리…?<br>
+민지야 우리의 우리는 10년전에 이미 달라졌어.<br>
+올라가면 귀가 먹먹해지는 63층 아파트. 뻥뚫린 유리창.<br>
+그래, 비싼 밥 사주어서 고마워<br>
+네 우리는 참 넓구나.<br>
+내 우리는 지겹도록 익숙한 주공아파트</p>
+<nav><a href="#n-flower">← 07.01</a> <a href="#n-sim">→ 01.00</a></nav>
+</div>
+
+<div class="blk" id="n-sim" style="--c:0;--f:0">
+<i class="dot"></i>
+<span class="co">01.00</span>
+<span class="nm">상계주공15단지 바닥</span>
+<p>개나리, 무궁화, 장미 그리고 또 등등등.<br>
+<br>
+비슷한 화단<br>
+비슷한 담장<br>
+비슷한 색깔<br>
+비슷한 우리<br>
+내 우리는 네 우리만큼 넓지 않단다</p>
+<nav><a href="#n-m63">← ——.63</a> <a href="#n-mom">→ 20.09</a></nav>
+</div>
+
+<div class="blk wide" id="n-mom" style="--c:19;--f:9">
+<i class="dot"></i>
+<span class="co">20.09</span>
+<span class="nm">무궁화주공 9층</span>
+<p>그래. 나 정도는 아무것도 아니지.<br>
+엄마 나는 그림을 그리고 싶었어.<br>
+엄마 나는 공예가 좋아.<br>
+기우고 기우다 보면 거대한 이불조각을 만들 수 있잖아.<br>
+망가진 걸 붙들고 구멍난 옷을 붙들고 기우고 기우고<br>
+네모난 조각들을 잇고 잇다보면 그 네모난 그물이 나를 감싸줄거야.<br>
+틈으로 빠져나갈 수 없도록 잡아주는 탄탄한 격자가 될 거야.<br>
+둘둘 쌓인 털뭉치가 된 기분이야.<br>
+먼지에 코가 간질간질<br>
+<br>
+벌게진 볼<br>
+누에 고치처럼 둘둘 쌓인 몸을 하고<br>
+여기저기 긁히고 베인 투박한 손을 하고<br>
+탁한 눈동자를 요리조리 굴린다.<br>
+기미가 올라온 볼<br>
+아이고 어머님 아이고 어머님<br>
+건조해서 갈라진 손 끝으로<br>
+잘 보이지도 않는 눈을 요리조리 굴린다.</p>
+<nav><a href="#n-sim">← 01.00</a> <a href="#n-hub">→ 20.15</a></nav>
+</div>
+
+<div class="blk" id="n-call" style="--c:5;--f:12">
+<i class="dot"></i>
+<span class="co">06.12</span>
+<span class="nm">성포선경 12층</span>
+<p>가장 먼 방에서 들려오는 통화소리</p>
+<nav><a href="#n-hub">← 20.15</a> <a href="#n-water">→ 14.05</a> <a href="#n-hub">↗ 20.15</a></nav>
+</div>
+
+<div class="blk" id="n-water" style="--c:13;--f:5">
+<i class="dot"></i>
+<span class="co">14.05</span>
+<span class="nm">네오빌6단지 5층</span>
+<p>손을 씻는 물소리</p>
+<nav><a href="#n-call">← 06.12</a> <a href="#n-pipe">→ 03.09</a> <a href="#n-hub">↗ 20.15</a></nav>
+</div>
+
+<div class="blk" id="n-pipe" style="--c:2;--f:9">
+<i class="dot"></i>
+<span class="co">03.09</span>
+<span class="nm">구로주공 9층</span>
+<p>화장실 배관을 타고 윗집에서 들려오는 대화소리</p>
+<nav><a href="#n-water">← 14.05</a> <a href="#n-cross">→ 10.14</a> <a href="#n-hub">↗ 20.15</a></nav>
+</div>
+
+<div class="blk" id="n-cross" style="--c:9;--f:14">
+<i class="dot"></i>
+<span class="co">10.14</span>
+<span class="nm">그린빌주공10단지 14층</span>
+<p>베란다에서 보이는 빨갛고 커다란 십자가</p>
+<nav><a href="#n-pipe">← 03.09</a> <a href="#n-pot2">→ 17.07</a> <a href="#n-hub">↗ 20.15</a></nav>
+</div>
+
+<div class="blk" id="n-pot2" style="--c:16;--f:7">
+<i class="dot"></i>
+<span class="co">17.07</span>
+<span class="nm">학마을1단지 7층</span>
+<p>쌓인 화분들</p>
+<nav><a href="#n-cross">← 10.14</a> <a href="#n-door">→ 08.06</a> <a href="#n-hub">↗ 20.15</a></nav>
+</div>
+
+<div class="blk" id="n-door" style="--c:7;--f:6">
+<i class="dot"></i>
+<span class="co">08.06</span>
+<span class="nm">월피주공1단지 6층</span>
+<p>완전히 닫히지 않는 미닫이 문</p>
+<nav><a href="#n-pot2">← 17.07</a> <a href="#n-tile">→ 12.10</a> <a href="#n-hub">↗ 20.15</a></nav>
+</div>
+
+<div class="blk" id="n-tile" style="--c:11;--f:10">
+<i class="dot"></i>
+<span class="co">12.10</span>
+<span class="nm">푸른마을주공5단지 10층</span>
+<p>삐뚤빼뚤 주황색 타일</p>
+<nav><a href="#n-door">← 08.06</a> <a href="#n-paper">→ 02.05</a> <a href="#n-hub">↗ 20.15</a></nav>
+</div>
+
+<div class="blk" id="n-paper" style="--c:1;--f:5">
+<i class="dot"></i>
+<span class="co">02.05</span>
+<span class="nm">상계주공11단지 5층</span>
+<p>누렇게 변한 폼 벽지</p>
+<nav><a href="#n-tile">← 12.10</a> <a href="#n-dayuk">→ 16.13</a> <a href="#n-hub">↗ 20.15</a></nav>
+</div>
+
+<div class="blk" id="n-dayuk" style="--c:15;--f:13">
+<i class="dot"></i>
+<span class="co">16.13</span>
+<span class="nm">그린빌주공14단지 13층</span>
+<p>용케 살아남은 다육이.</p>
+<nav><a href="#n-paper">← 02.05</a> <a href="#n-hub">→ 20.15</a> <a href="#n-hub">↗ 20.15</a></nav>
+</div>
+
+</div>
+</div>
+
+<div id="mini" title="전체 평면 축소도">
+<a href="#n-hub" style="--c:19;--f:15"></a>
+<a href="#n-baek" style="--c:2;--f:2"></a>
+<a href="#n-mand" style="--c:10;--f:1"></a>
+<a href="#n-pot1" style="--c:5;--f:3"></a>
+<a href="#n-paint" style="--c:14;--f:2"></a>
+<a href="#n-wall" style="--c:0;--f:3"></a>
+<a href="#n-flyer" style="--c:12;--f:1"></a>
+<a href="#n-btn" style="--c:7;--f:2"></a>
+<a href="#n-car" style="--c:16;--f:3"></a>
+<a href="#n-pav" style="--c:3;--f:1"></a>
+<a href="#n-ball" style="--c:18;--f:2"></a>
+<a href="#n-patrol" style="--c:9;--f:3"></a>
+<a href="#n-flower" style="--c:6;--f:1"></a>
+<a href="#n-m63" style="--c:8;--f:63"></a>
+<a href="#n-sim" style="--c:0;--f:0"></a>
+<a href="#n-mom" style="--c:19;--f:9"></a>
+<a href="#n-call" style="--c:5;--f:12"></a>
+<a href="#n-water" style="--c:13;--f:5"></a>
+<a href="#n-pipe" style="--c:2;--f:9"></a>
+<a href="#n-cross" style="--c:9;--f:14"></a>
+<a href="#n-pot2" style="--c:16;--f:7"></a>
+<a href="#n-door" style="--c:7;--f:6"></a>
+<a href="#n-tile" style="--c:11;--f:10"></a>
+<a href="#n-paper" style="--c:1;--f:5"></a>
+<a href="#n-dayuk" style="--c:15;--f:13"></a>
+</div>
 
 <a id="home" href="#n-hub">지금 사는 집 → 20.15</a>
-
 
 </body>
 </html>
